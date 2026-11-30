@@ -1,42 +1,39 @@
 <script lang="ts">
-import { usePanel } from "kirbyuse";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { usePanel } from 'kirbyuse'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 declare global {
   interface Window {
-    iFrameResize?: (
-      options: Record<string, unknown>,
-      target: HTMLIFrameElement,
-    ) => void;
+    iFrameResize?: (options: Record<string, unknown>, target: HTMLIFrameElement) => void
   }
 
   interface HTMLIFrameElement {
-    iFrameResizer?: { removeListeners: () => void };
+    iFrameResizer?: { removeListeners: () => void }
   }
 }
 
 // Sizing options `embed.host.js` passes on its first load.
 const IFRAME_RESIZER_OPTIONS = {
-  heightCalculationMethod: "taggedElement",
+  heightCalculationMethod: 'taggedElement',
   checkOrigin: false,
-};
+}
 
-let embedHost: Promise<void> | undefined;
+let embedHost: Promise<void> | undefined
 
 function loadEmbedHost(origin: string) {
   embedHost ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = `${origin}/js/embed.host.js`;
-    script.onload = () => resolve();
+    const script = document.createElement('script')
+    script.src = `${origin}/js/embed.host.js`
+    script.onload = () => resolve()
     script.onerror = () => {
-      embedHost = undefined;
-      script.remove();
-      reject(new Error(`Failed to load ${script.src}`));
-    };
-    document.head.append(script);
-  });
+      embedHost = undefined
+      script.remove()
+      reject(new Error(`Failed to load ${script.src}`))
+    }
+    document.head.append(script)
+  })
 
-  return embedHost;
+  return embedHost
 }
 </script>
 
@@ -44,40 +41,40 @@ function loadEmbedHost(origin: string) {
 const props = defineProps({
   sharedLink: {
     type: String,
-    default: "",
+    default: '',
   },
-});
+})
 
-const panel = usePanel();
-const iframe = ref<HTMLIFrameElement>();
+const panel = usePanel()
+const iframe = ref<HTMLIFrameElement>()
 
 const embedUrl = computed(() => {
-  const url = new URL(props.sharedLink);
-  url.searchParams.set("embed", "true");
-  url.searchParams.set("theme", panel.theme.current);
-  url.searchParams.set("background", "transparent");
-  return url.href;
-});
+  const url = new URL(props.sharedLink)
+  url.searchParams.set('embed', 'true')
+  url.searchParams.set('theme', panel.theme.current)
+  url.searchParams.set('background', 'transparent')
+  return url.href
+})
 
 onMounted(async () => {
-  if (!iframe.value) return;
+  if (!iframe.value) return
 
   // The host script sizes every `[plausible-embed]` iframe when it first
   // loads; an iframe mounted after that is handed to it here.
-  await loadEmbedHost(new URL(props.sharedLink).origin).catch(console.error);
+  await loadEmbedHost(new URL(props.sharedLink).origin).catch(console.error)
   if (iframe.value && !iframe.value.iFrameResizer) {
-    window.iFrameResize?.(IFRAME_RESIZER_OPTIONS, iframe.value);
+    window.iFrameResize?.(IFRAME_RESIZER_OPTIONS, iframe.value)
   }
-});
+})
 
 onBeforeUnmount(() => {
-  iframe.value?.iFrameResizer?.removeListeners();
-});
+  iframe.value?.iFrameResizer?.removeListeners()
+})
 </script>
 
 <template>
   <k-panel-inside>
-    <k-header>{{ panel.t("johannschopplich.plausible.label") }}</k-header>
+    <k-header>{{ panel.t('johannschopplich.plausible.label') }}</k-header>
     <iframe
       v-if="sharedLink"
       ref="iframe"
@@ -88,11 +85,7 @@ onBeforeUnmount(() => {
       frameborder="0"
       loading="lazy"
     />
-    <k-box
-      v-else
-      theme="empty"
-      :text="panel.th('johannschopplich.plausible.sharedLinkMissing')"
-    />
+    <k-box v-else theme="empty" :text="panel.th('johannschopplich.plausible.sharedLinkMissing')" />
   </k-panel-inside>
 </template>
 

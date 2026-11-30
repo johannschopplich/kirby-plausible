@@ -1,7 +1,7 @@
-import DashboardView from "./components/DashboardView.vue";
+import DashboardView from './components/DashboardView.vue'
 
-window.panel.plugin("johannschopplich/plausible", {
+window.panel.plugin('johannschopplich/plausible', {
   components: {
-    "k-plausible-view": DashboardView,
+    'k-plausible-view': DashboardView,
   },
-});
+})
