@@ -32,8 +32,7 @@
   },
   "scripts": {
     "csfix": "@php tools/phpcs/vendor/bin/php-cs-fixer fix",
-    "test": "phpunit",
-    "dist": "composer install --no-dev"
+    "test": "phpunit"
   },
   "config": {
     "optimize-autoloader": true,
